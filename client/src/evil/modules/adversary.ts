@@ -121,5 +121,6 @@ export class Adversary {
             scrambleTrigger.dispatchEvent(scrambleEvent);
             (this.scrambleCount > 0) { this.scrambleCount -= 1; } 
         }
+        // TODO need to recheck movesLeft and call agent.learn
     }
 }
