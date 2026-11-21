@@ -2,6 +2,8 @@ export type Corners = { cp: number[], co: number[] };
 export type Move = { cp: number[], co: number[] };
 import * as path from 'path';
 import * as shared from '../shared.ts';
+import * as RL from 'reinforcejs';
+
 async function readDatabaseFile(fileURL: URL): Promise<Buffer> { 
     try { 
         const file = await fetch(fileURL); 
@@ -28,11 +30,15 @@ export const cubeMoveEvent = new CustomEvent('cubeMove', { detail: { message: 'C
 
 export class Adversary {
     private filepath: string; 
-    public scrambleCount: Uint8; 
+    public agent: any;  
+    public scrambleCount: Uint8;
+    public userMoveCount: Uint32;  
     public cpdb: Uint8Array;
     constructor() { 
         this.filepath = shared.DATABASE_FILE;  
+        this.agent = new RL.TDAgent({}, { alpha: 0.01 }); 
         this.scrambleCount = 2; 
+        this.userMoveCount = 0; 
         readDatabaseFile(this.filepath)
             .then((result) => { 
                 this.cpdb = result;
@@ -42,7 +48,7 @@ export class Adversary {
     
     resetScrambleCount() {
         if (this.scrambleCount) { 
-            this.scrambleCount = 0; 
+            this.scrambleCount = 2; 
         }
     }
 
@@ -51,8 +57,10 @@ export class Adversary {
         var rank = 0; 
         for (let i = 0; i < 8; i++) { 
             var choice_i = 0; 
-            for (let j = i+1; j < 8; j++) { 
-                choice_i += 1; 
+            for (let j = i+1; j < 8; j++) {
+                if (p[j] < p[i]) { 
+                    choice_i += 1; 
+                }
             } 
             rank += choice_i * FACT[i]; 
         }
@@ -67,7 +75,6 @@ export class Adversary {
                   newMove.co[5] *   9 + 
                   newMove.co[6] *   3 + 
                   newMove.co[7];
-        console.log(newMove);
         return this.rank(newMove.cp) * 2187 + s; 
     }
 
@@ -86,17 +93,33 @@ export class Adversary {
     }
 
     checkIfUnderThreshold(movesLeft: number) { 
-        let threshold = shared.testMode ? 1e10 : getRandomInt(6); 
+        let threshold = shared.testMode ? 1e10 : getRandomInt(7); 
         return movesLeft < threshold ? true : false; 
     }
 
+    refillScrambleBudget(moveCount) { 
+        if (this.userMoveCount == 0) this.scrambleCount = 2; 
+    } 
+
+    registerMove() { 
+        this.userMoveCount = (this.userMoveCount+1)%100; 
+        refillScrambleBudget(this.userMoveCount);
+    } 
+
+    decideResponse() { 
+        return getRandomInt(1); 
+    } 
+
     respond(move: Move, cube: RubiksCube): Boolean { 
+        registerMove(); 
         let movesLeft = this.lookUpHowManyMovesLeft(move); 
         let belowThreshold = this.checkIfUnderThreshold(movesLeft); 
-        let scrambleAllowed = this.checkScrambleBudget() && belowThreshold;
-        console.log(scrambleAllowed, movesLeft, belowThreshold);
+        var action = decideResponse(); 
+        var agentGreenlit = this.agent.act(action); 
+        let scrambleAllowed = this.checkScrambleBudget() && belowThreshold && agentGreenlit;
         if (scrambleAllowed) {
-            scrambleTrigger.dispatchEvent(scrambleEvent); 
+            scrambleTrigger.dispatchEvent(scrambleEvent);
+            (this.scrambleCount > 0) { this.scrambleCount -= 1; } 
         }
     }
 }
