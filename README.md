@@ -18,10 +18,10 @@ The scrambler is assigned a fixed budget of 2 scrambles per 60 seconds. So you h
 
 A corner pattern database provides an admissible lower bound, which means that, given a certain permutation and orientation of corner cubies which indexes to a distance estimate d, the true number of moves needed to solve the cube is at least d, or `true_distance >= distance_returned_by_cpdb_lookup`. 
 
-This has drawbacks. If you solve the corners first, you might be far away from actually solving the cube, but the scrambler won't know that. This could be addressed with heuristics, or by adding edge pattern databases. If I were a carpenter, I'd hammer on my piglet and build an edge pattern database, too. But I'm not a carpenter, and I don't own a prosthetic forehead. I have to live and be satisfied with my real head, such as it is.  
+This has drawbacks. If you solve the corners first, you might be far away from actually solving the cube, but the scrambler won't know that. This could be addressed with heuristics, or by adding edge pattern databases. 
 
 ## Notes
-The corner pattern database doesn't actually store all 88 million corner states, or 88MB (since each state is one byte, a `Vec<u8>`). Instead, because we're only interested in a lower bound, we can prune the database, removing all values with a key greater than a specific threshold, dramatically reducing storage size. The threshold I used, basically arbitrarily, is d <= 6, which produced a 5MB binary file. 
+The corner pattern database ~~doesn't~~ does actually (at the moment) store all 88 million corner states, or 88MB (since each state is one byte, a `Vec<u8>`). This isn't necessary and should eventually be changed: because we're only interested in a lower bound, we can prune the database, removing all values with a key greater than a specific threshold, dramatically reducing storage size. 
 
 I decided against building server-side validation. This is ultimately just a silly game: an authoritative server adds complexity (and performance impacts from network round trips) without adding value. Also, I kind of just wanted to ship a MVP and move onto other projects, without carrying the crippling guilt of leaving this unfinished. 
 
