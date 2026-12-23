@@ -114,13 +114,16 @@ export class Adversary {
         registerMove(); 
         let movesLeft = this.lookUpHowManyMovesLeft(move); 
         let belowThreshold = this.checkIfUnderThreshold(movesLeft); 
-        var action = decideResponse(); 
+        var action = this.decideResponse(); 
         var agentGreenlit = this.agent.act(action); 
         let scrambleAllowed = this.checkScrambleBudget() && belowThreshold && agentGreenlit;
         if (scrambleAllowed) {
             scrambleTrigger.dispatchEvent(scrambleEvent);
-            (this.scrambleCount > 0) { this.scrambleCount -= 1; } 
+            if (this.scrambleCount > 0) { this.scrambleCount -= 1; } 
         }
-        // TODO need to recheck movesLeft and call agent.learn
+        let movesLeft = this.lookUpHowManyMovesLeft(move); 
+        let belowThreshold = this.checkIfUnderThreshold(movesLeft); 
+        let reward = belowThreshold ? -0.01 : 0.01;
+        this.agent.learn(reward);
     }
 }
