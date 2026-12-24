@@ -2,7 +2,6 @@ export type Corners = { cp: number[], co: number[] };
 export type Move = { cp: number[], co: number[] };
 import * as path from 'path';
 import * as shared from '../shared.ts';
-import * as RL from 'reinforcejs';
 
 async function readDatabaseFile(fileURL: URL): Promise<Buffer> { 
     try { 
@@ -27,16 +26,14 @@ export const scrambleEvent = new CustomEvent('cubeDeathWarrantSigned', {detail: 
 export class CubeMoveTrigger extends EventTarget { } 
 export const cubeMoveTrigger = new CubeMoveTrigger(); 
 export const cubeMoveEvent = new CustomEvent('cubeMove', { detail: { message: 'Cube move detected: adversary now evaluating possible responses', id: crypto.randomUUID() }}); 
-
+ 
 export class Adversary {
     private filepath: string; 
-    public agent: any;  
     public scrambleCount: Uint8;
     public userMoveCount: Uint32;  
     public cpdb: Uint8Array;
     constructor() { 
-        this.filepath = shared.DATABASE_FILE;  
-        this.agent = new RL.TDAgent({}, { alpha: 0.01 }); 
+        this.filepath = shared.DATABASE_FILE;
         this.scrambleCount = 2; 
         this.userMoveCount = 0; 
         readDatabaseFile(this.filepath)
@@ -103,27 +100,22 @@ export class Adversary {
 
     registerMove() { 
         this.userMoveCount = (this.userMoveCount+1)%100; 
-        refillScrambleBudget(this.userMoveCount);
+        this.refillScrambleBudget(this.userMoveCount);
     } 
 
     decideResponse() { 
-        return getRandomInt(1); 
+        return getRandomInt(2); 
     } 
 
     respond(move: Move, cube: RubiksCube): Boolean { 
-        registerMove(); 
+        this.registerMove(); 
         let movesLeft = this.lookUpHowManyMovesLeft(move); 
         let belowThreshold = this.checkIfUnderThreshold(movesLeft); 
         var action = this.decideResponse(); 
-        var agentGreenlit = this.agent.act(action); 
-        let scrambleAllowed = this.checkScrambleBudget() && belowThreshold && agentGreenlit;
-        if (scrambleAllowed) {
+        let scrambleAllowed = this.checkScrambleBudget() && belowThreshold; 
+        if (scrambleAllowed && action) {
             scrambleTrigger.dispatchEvent(scrambleEvent);
             if (this.scrambleCount > 0) { this.scrambleCount -= 1; } 
         }
-        let movesLeft = this.lookUpHowManyMovesLeft(move); 
-        let belowThreshold = this.checkIfUnderThreshold(movesLeft); 
-        let reward = belowThreshold ? -0.01 : 0.01;
-        this.agent.learn(reward);
     }
 }
