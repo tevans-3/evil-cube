@@ -3,6 +3,10 @@ A Rubik's cube that fights back.
 
 [![Rust](https://github.com/tevans-3/evil-cube/actions/workflows/rust.yml/badge.svg)](https://github.com/tevans-3/evil-cube/actions/workflows/rust.yml)
 [![CodeQL Advanced](https://github.com/tevans-3/evil-cube/actions/workflows/codeql.yml/badge.svg)](https://github.com/tevans-3/evil-cube/actions/workflows/codeql.yml)
+ 
+## Demo 
+<video controls src="cube-1.mp4" title="Title"></video>
+Still pretty broken: lots left to improve. 
 
 ## What is this? 
 This is an adversarial Rubik's cube. As the tagline says, "a Rubik's cube that fights back." 
