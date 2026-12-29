@@ -6,7 +6,6 @@ A Rubik's cube that fights back.
  
 ## Demo 
 <video controls src="cube-1.mp4" title="Title"></video>
-Still pretty broken: lots left to improve. 
 
 ## What is this? 
 This is an adversarial Rubik's cube. As the tagline says, "a Rubik's cube that fights back." 

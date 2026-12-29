@@ -72,6 +72,9 @@ export class ComputationEngine {
     }
 
     computeQuaternion(state: InteractionState, angle: number): THREE.Quaternion {
+        if (!state.rotateAroundAxis) { 
+            state.rotateAroundAxis = 'x'; 
+        }
         return new THREE.Quaternion().setFromAxisAngle(state.rotateAroundAxis, angle);
     }
 

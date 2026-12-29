@@ -46,7 +46,7 @@ export class ThreeScene {
         document.body.appendChild(this.renderer.domElement); 
     }
 
-    setUpScenePreRotation(state: InteractionState, e?: MouseEvent | TouchEvent, touched: boolean, canvas: HTMLCanvasElement) { 
+    setUpScenePreRotation(state: InteractionState, touched: boolean, canvas: HTMLCanvasElement, e?: MouseEvent | TouchEvent) { 
         if (e && canvas) evil._setPickPositionWrapper(e, touched, canvas);
         this.controls.enabled = true;
         if (!state.layerToRotate?.length) {
@@ -60,6 +60,7 @@ export class ThreeScene {
         this.scene.remove(this.pivot);
         evil._clearPickPosition();
         state.reset();
+        this.pivot = null;
     }
 
     setUpPivot(state: InteractionState, center: THREE.Vector3) { 
