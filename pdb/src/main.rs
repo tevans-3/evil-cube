@@ -146,9 +146,8 @@ pub fn generate_cpdb() -> std::io::Result<()> {
 	let mut bfs = BreadthFirstCornerSearcher::new();
     let state = State { cp: vec![0,1,2,3,4,5,6,7], co: vec![0,0,0,0,0,0,0,0] }; 
     bfs.perform_bfs(state, &mut cpdb); 
-    fs::write("pruned_cpdb_d6.bin", cpdb.store
+    fs::write("cpdb2.bin", cpdb.store
         .into_iter()
-        .filter(|&x| x <= 6)
         .collect::<Vec<u8>>())?;
     println!("gen finished"); 
     Ok(())
