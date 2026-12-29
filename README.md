@@ -5,7 +5,8 @@ A Rubik's cube that fights back.
 [![CodeQL Advanced](https://github.com/tevans-3/evil-cube/actions/workflows/codeql.yml/badge.svg)](https://github.com/tevans-3/evil-cube/actions/workflows/codeql.yml)
  
 ## Demo 
-<video controls src="cube-1.mp4" title="Title"></video>
+https://github.com/user-attachments/assets/b8928165-f883-47b2-9098-164e94e546da
+
 
 ## What is this? 
 This is an adversarial Rubik's cube. As the tagline says, "a Rubik's cube that fights back." 
