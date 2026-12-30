@@ -1,6 +1,5 @@
 import * as evil from './evil/api.ts';
 import * as THREE from 'three';
-import * as reinforce from 'reinforce-js';
 
 // CITATIONS
 //
@@ -123,7 +122,6 @@ function gestureUpLogic(e: MouseEvent | TouchEvent, touched = false) {
     const turns = engine.computeTurns(state);
     const angle = engine.computeAngle(turns);
     const q = engine.computeQuaternion(state, angle);
-    if (!state.layerToRotate) return; 
     state.layerToRotate.forEach((c: evil.Cubelet) => engine.computeQuaternionRotation(q, c, evil.center));
     rubiks.setUpScenePreRotation(state, e, touched, canvas);
     move = engine.computeMove(state, angle);
@@ -180,7 +178,6 @@ async function scramble(e: Event) {
     const angle = Math.PI/2; 
     await animateLayerTurn(angle); 
     const q = engine.computeQuaternion(state, angle);
-    if (!state.layerToRotate) return;
     state.layerToRotate.forEach((c: evil.Cubelet) => engine.computeQuaternionRotation(q, c, evil.center));
     engine.correctPositionsAfterRotation(state); 
     rubiks.cleanUpSceneAfterRotation(state, q, cube);
